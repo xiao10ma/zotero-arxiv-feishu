@@ -2,7 +2,7 @@ name: Send daily recommendations
 on:
   workflow_dispatch:
   schedule:
-    - cron: '7 1 * * *' # 09:07 Beijing Time (UTC+8); off-the-hour to avoid GitHub Actions cron congestion
+    - cron: '5 1 * * *' # 09:05 Beijing Time (UTC+8); re-indexed directly on standalone repo
 
 jobs:
   calculate-and-send:
