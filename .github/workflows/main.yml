@@ -2,22 +2,61 @@ name: Send daily recommendations
 on:
   workflow_dispatch:
   schedule:
-    - cron: '5 1 * * *' # 09:05 Beijing Time (UTC+8); re-indexed directly on standalone repo
+    - cron: '5 1 * * *'  # 09:05 Beijing Time (UTC+8)
+    - cron: '37 1 * * *' # 09:37 Beijing Time (UTC+8) cloud fallback if first slot is dropped
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   calculate-and-send:
     runs-on: ubuntu-latest
     steps:
+      - name: Skip if already sent today (schedule only)
+        id: guard
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, subprocess
+          tz_cn = datetime.timezone(datetime.timedelta(hours=8))
+          today = datetime.datetime.now(tz_cn).strftime("%Y-%m-%d")
+          current_run_id = str(os.environ.get("GITHUB_RUN_ID", ""))
+          out = subprocess.check_output(
+              ["gh", "run", "list", "-R", os.environ["GITHUB_REPOSITORY"], "-w", "main.yml",
+               "--limit", "10", "--json", "databaseId,createdAt,status,conclusion"],
+              text=True,
+          )
+          skip = False
+          for r in json.loads(out or "[]"):
+              if str(r.get("databaseId")) == current_run_id:
+                  continue
+              dt = datetime.datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00")).astimezone(tz_cn)
+              if dt.strftime("%Y-%m-%d") == today and (
+                  r.get("conclusion") == "success" or r.get("status") in ("in_progress", "queued")
+              ):
+                  print(f"Already ran today ({today}): run={r['databaseId']} status={r['status']} conclusion={r['conclusion']}")
+                  skip = True
+                  break
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"skip={'true' if skip else 'false'}\n")
+          PY
+
       - name: Checkout
+        if: steps.guard.outputs.skip != 'true'
         uses: actions/checkout@v6
         with:
           repository: ${{ vars.REPOSITORY }}
           ref: ${{ vars.REF }}
 
       - name: Setup uv
+        if: steps.guard.outputs.skip != 'true'
         uses: astral-sh/setup-uv@v7
 
       - name: Run script
+        if: steps.guard.outputs.skip != 'true'
         env:
           ZOTERO_ID: ${{ secrets.ZOTERO_ID }}
           ZOTERO_KEY: ${{ secrets.ZOTERO_KEY }}
