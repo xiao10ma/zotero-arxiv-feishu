@@ -2,8 +2,10 @@ zotero:
   user_id: ${oc.env:ZOTERO_ID}
   api_key: ${oc.env:ZOTERO_KEY}
   include_path:
-    - "Ebodied AI/RUA"
-    - "Ebodied AI/RUA/**"
+    - "Ebodied AI/RUA-Harness"
+    - "Ebodied AI/RUA-Harness/**"
+    - "Ebodied AI/RUA-VLM"
+    - "Ebodied AI/RUA-VLM/**"
     - "Ebodied AI/Agent"
     - "Ebodied AI/Agent/**"
 
