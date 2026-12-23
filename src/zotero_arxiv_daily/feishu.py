@@ -133,6 +133,7 @@ def render_feishu_cards(
     max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
     keyword: str | None = None,
     collection_note: str | None = None,
+    category_note: str | None = None,
 ) -> list[dict]:
     """Render papers into one or more Feishu interactive card payloads.
 
@@ -154,12 +155,17 @@ def render_feishu_cards(
     note_text = " · ".join(note_parts)
 
     if not papers:
+        empty_msg = (
+            f"今天没有新发布的 {category_note} 文章。"
+            if category_note
+            else "今天没有新发布的文章。"
+        )
         empty_el = [
             {
                 "tag": "div",
                 "text": {
                     "tag": "lark_md",
-                    "content": "今日暂无新的推荐论文，好好休息 ☕",
+                    "content": empty_msg,
                 },
             }
         ]
@@ -297,11 +303,17 @@ def send_feishu(config: DictConfig, papers: Sequence[Paper]) -> int:
     include_path = config.zotero.get("include_path")
     collection_note = ", ".join(include_path) if include_path else None
 
+    arxiv_categories = None
+    if config.get("source") and config.source.get("arxiv"):
+        arxiv_categories = config.source.arxiv.get("category")
+    category_note = " / ".join(arxiv_categories) if arxiv_categories else None
+
     cards = render_feishu_cards(
         papers,
         papers_per_card=papers_per_card,
         keyword=keyword,
         collection_note=collection_note,
+        category_note=category_note,
     )
 
     for idx, card in enumerate(cards, start=1):

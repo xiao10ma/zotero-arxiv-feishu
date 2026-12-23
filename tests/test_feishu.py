@@ -68,10 +68,10 @@ def test_render_feishu_cards_splits_by_byte_budget():
 
 
 def test_render_feishu_cards_empty():
-    cards = render_feishu_cards([], date_str="2026-12-14")
+    cards = render_feishu_cards([], date_str="2026-12-14", category_note="cs.RO / cs.CV")
     assert len(cards) == 1
     assert cards[0]["card"]["header"]["template"] == "grey"
-    assert "暂无" in cards[0]["card"]["elements"][0]["text"]["content"]
+    assert "今天没有新发布的 cs.RO / cs.CV 文章。" in cards[0]["card"]["elements"][0]["text"]["content"]
 
 
 def test_render_feishu_cards_preserves_multiline_tldr():

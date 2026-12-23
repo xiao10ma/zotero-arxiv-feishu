@@ -2,8 +2,8 @@ name: Send daily recommendations
 on:
   workflow_dispatch:
   schedule:
-    - cron: '5 1 * * *'  # 09:05 Beijing Time (UTC+8)
-    - cron: '37 1 * * *' # 09:37 Beijing Time (UTC+8) cloud fallback if first slot is dropped
+    - cron: '5 22 * * *'  # 06:05 Beijing Time (UTC+8); arrives morning even with GitHub cron delay
+    - cron: '37 22 * * *' # 06:37 Beijing Time (UTC+8) cloud fallback if first slot is dropped
 
 permissions:
   contents: read
