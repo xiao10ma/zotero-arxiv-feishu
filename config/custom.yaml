@@ -35,5 +35,5 @@ source:
 executor:
   debug: false
   send_empty: true
-  max_paper_num: 15
+  max_paper_num: 10
   source: ['arxiv']
